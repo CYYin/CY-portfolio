@@ -501,6 +501,10 @@ section {
   list-style: none;
 }
 
+.timeline-item p + ul {
+  margin-top: 10px;
+}
+
 .timeline-item li {
   position: relative;
   padding-left: 16px;
