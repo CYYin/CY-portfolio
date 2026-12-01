@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>聯絡方式 | 尹昌敔</title>
-<meta name="description" content="與尹昌敔聯繫 — AI 與數位轉型專案經理。">
+<meta name="description" content="與尹昌敔聯繫 — 企業系統整合與 AI 自動化。">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -36,11 +36,6 @@
   <div class="container">
     <div class="hero-eyebrow">聯絡我</div>
     <h1>聯絡方式</h1>
-    <!-- 暫時隱藏
-    <p class="contact-intro">
-      目前正在尋找 AI 應用開發 的機會，
-      專注於科技、製造、生醫與電信等產業。
-    </p> -->
 
     <div class="contact-icon-row">
       <a href="mailto:nomu50@gmail.com" class="contact-icon-btn" aria-label="Email">
@@ -59,7 +54,7 @@
           <path d="M12 16v-5"></path>
           <path d="M12 11c0-1.5 1-2 2-2s2 .8 2 2.2V16"></path>
         </svg>
-        <span class="tooltip">linkedin.com/in/chang-yu-yin</span>
+        <span class="tooltip">linkedin.com/in/chang-yu-yin-2a808455</span>
       </a>
 
       <a href="https://github.com/CYYin/CY-portfolio" target="_blank" rel="noopener" class="contact-icon-btn" aria-label="GitHub">
@@ -78,56 +73,6 @@
       </span>
     </div>
 
-    <!-- ============ RESUME DOWNLOADS ============ -->
-    <!-- EDIT: 請將履歷 PDF 放在此路徑：resume-en.pdf, resume-zh.pdf -->
-    <!-- 暫時隱藏履歷下載
-    <h2 class="contact-section-heading">履歷</h2>
-    <div class="resume-links">
-      <a href="resume-en.pdf" download class="resume-card">
-        <div class="resume-icon">
-          <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
-            <path d="M14 2v6h6"></path>
-            <path d="M12 12v6"></path>
-            <path d="M9.5 15.5L12 18l2.5-2.5"></path>
-          </svg>
-        </div>
-        <div>
-          <div class="resume-card-label">English</div>
-          <div class="resume-card-value">Download Resume (PDF)</div>
-        </div>
-      </a>
-
-      <a href="resume-zh.pdf" download class="resume-card">
-        <div class="resume-icon">
-          <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
-            <path d="M14 2v6h6"></path>
-            <path d="M12 12v6"></path>
-            <path d="M9.5 15.5L12 18l2.5-2.5"></path>
-          </svg>
-        </div>
-        <div>
-          <div class="resume-card-label">中文</div>
-          <div class="resume-card-value">下載履歷（PDF）</div>
-        </div>
-      </a>
-    </div> -->
-
-    <!-- ============ QR CODES ============ -->
-    <h2 class="contact-section-heading">掃描造訪網站</h2>
-    <div class="qr-grid">
-      <div class="qr-card">
-        <div id="qr-en" class="qr-canvas"></div>
-        <div class="qr-card-label">English Site</div>
-        <div class="qr-card-url">cyyin.github.io/CY-portfolio</div>
-      </div>
-      <div class="qr-card">
-        <div id="qr-zh" class="qr-canvas"></div>
-        <div class="qr-card-label">中文網站</div>
-        <div class="qr-card-url">cyyin.github.io/CY-portfolio/index-zh.html</div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -143,27 +88,6 @@
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="script.js"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (typeof QRCode === 'undefined') return;
-    var siteBase = 'https://cyyin.github.io/CY-portfolio/';
-    new QRCode(document.getElementById('qr-en'), {
-      text: siteBase + 'index.html',
-      width: 140,
-      height: 140,
-      colorDark: '#0F172A',
-      colorLight: '#FFFFFF'
-    });
-    new QRCode(document.getElementById('qr-zh'), {
-      text: siteBase + 'index-zh.html',
-      width: 140,
-      height: 140,
-      colorDark: '#0F172A',
-      colorLight: '#FFFFFF'
-    });
-  });
-</script>
 </body>
 </html>

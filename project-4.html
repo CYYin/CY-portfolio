@@ -45,59 +45,50 @@
 
     <h2>Business Context &amp; Problem</h2>
     <p>
-      Sercomm had 300+ BPM forms scattered across multiple HCL Notes 12 NSF databases. This historical
-      data was locked inside the Notes platform, unreachable for SQL-based reporting, analytics, or
-      cross-system integration, and some Notes applications were already headed for retirement with no
-      systematic way to preserve or migrate their data. These forms had also been built independently by
-      different departments over the years, with no unified documentation of field naming, semantics, or
-      data types. Manually inventorying and rebuilding schemas form-by-form at a scale of 300+ would have
-      been prohibitively costly and impossible to schedule reliably. What was needed was a scalable,
-      repeatable automation approach that could coexist with the live Notes system — historical import
-      plus ongoing incremental sync.
+      The company had 300+ BPM forms spread across several HCL Notes databases. Their history was locked
+      inside Notes, out of reach for SQL reporting, analysis or integration, so the project needed an
+      automated, repeatable approach that could run alongside the live Notes system: a full historical
+      import plus ongoing incremental sync.
     </p>
 
     <h2>My Role &amp; Key Challenges</h2>
     <p>
-      <strong>My role:</strong> ETL / data migration platform developer — responsible for DRAPI
-      integration, designing the AI-assisted field-semantics analysis process, building out the SQL
-      Server/Oracle target side, and operating and debugging the ongoing incremental sync mechanism.
+      <strong>My role:</strong> Planner and developer of the migration platform. I owned the Domino REST API
+      (DRAPI) integration, designed the AI-assisted field analysis with Claude, built the SQL Server target,
+      and run and maintain the incremental sync.
     </p>
 
     <div class="role-meta">
       <div class="role-meta-block">
         <h4>Stakeholders</h4>
         <ul>
-          <li>Department business owners (field mapping review)</li>
-          <li>IT (database and network environment)</li>
-          <li>HCL Notes system administrators</li>
+          <li>Department business owners: review field mappings</li>
+          <li>IT: database and network environment</li>
+          <li>HCL Notes administrators</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>Constraints</h4>
         <ul>
-          <li>Legacy Notes forms lacked documentation; field naming was inconsistent</li>
-          <li>Some forms had conditional fields (the same label resolving to different actual fields depending on an upstream selection)</li>
-          <li>Data was only reachable via DRAPI, with no direct access to the underlying NSF; mandatory business review meant the process couldn't be fully automated</li>
+          <li>Undocumented forms with inconsistent field names</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>Risks</h4>
         <ul>
-          <li>Data migration: an Active View's definition could silently diverge from the actual data range, risking incomplete migrations if not verified per-form</li>
-          <li>AI accuracy: inferring Chinese/English mappings and data types across tens of thousands of fields still required human review to catch errors</li>
-          <li>Sync reliability: Notes' native unread/markRead mechanism was unreliable on some scopes, risking missed or duplicate read-marking</li>
+          <li>Sync reliability: Notes' read/unread tracking is unreliable in some cases, so documents can be missed or marked twice</li>
         </ul>
       </div>
     </div>
 
     <h2>Approach &amp; Solution</h2>
-    <p>The architecture followed a two-phase model: schema build → business review → data sync.</p>
+    <p>Two phases: build the schema and get it approved, then sync the data.</p>
     <ul>
-      <li>Called the Domino REST API (DRAPI) form2view endpoint to retrieve each form's Active View field list.</li>
-      <li>Analyzed fields in batches of 50, inferring Chinese/English mappings, data types, and Master/Detail structure, and producing a Column Mapping Excel sheet for business review.</li>
-      <li>Once approved, auto-generated and ran CREATE TABLE statements, using DXL (Notes Designer's exported form design files) to resolve keyword-field code-to-display-text mappings and handle multi-value fields (list-type → junction table, tag-type → comma-separated string).</li>
-      <li>After the full historical import, a scheduler triggered incremental sync by sync_group (hourly/daily/weekly/monthly): DRAPI's unreadOnly=true fetched unread documents, markRead=true marked them as read as a natural checkpoint/resume mechanism, and SQL Server/Oracle performed UPSERTs keyed on notes_unid with soft-delete support.</li>
-      <li>A central control table (Notes_System_List) drove the whole process through a Migration_Step state machine (0 → 1.1–1.9), keeping progress for all 300+ forms trackable and re-runnable.</li>
+      <li><strong>Field discovery</strong>: DRAPI returns each form's field list; the form design files (DXL) supply code-to-label mappings for keyword fields.</li>
+      <li><strong>AI field analysis</strong>: Claude analyzes fields in batches of 50, inferring Chinese/English names, data types and master/detail structure, and outputs an Excel mapping sheet for business review.</li>
+      <li><strong>Automatic table creation</strong>: Once a mapping is approved, tables are created automatically, with multi-value fields stored as child tables or comma-separated text.</li>
+      <li><strong>Incremental sync</strong>: After the full historical import, Airflow runs incremental syncs on schedules from hourly to monthly, picking up only new or changed documents and handling deletions.</li>
+      <li><strong>Progress tracking</strong>: A control table records each form's migration step, so progress across 300+ forms is visible and any step can be re-run.</li>
     </ul>
 
     <figure class="detail-figure">
@@ -105,66 +96,32 @@
       <figcaption>The 10-step migration workflow — step 5 (human verification of the mapping) is the only manual checkpoint</figcaption>
     </figure>
 
-    <h2>Key Decisions &amp; Trade-offs</h2>
-    <div class="decision-block">
-      <h4>Decision</h4>
-      <p>Replace purely manual field-mapping work with "AI semantic analysis + human review."</p>
-      <p>
-        This dramatically shortened the inventory timeline for 300+ forms, at the cost of adding an
-        Excel review checkpoint (Migration_Step 1.5) to keep business sign-off in the loop — the process
-        couldn't run fully hands-off.
-      </p>
-      <h4>Other key trade-offs</h4>
-      <p>
-        The sync mechanism reused Notes' native unread/markRead behavior instead of building a separate
-        change-data-capture log: this saved development cost and naturally supported checkpoint/resume,
-        but markRead behavior was unreliable on some scopes (e.g. B011), requiring a separate recovery
-        script (recover_b011_failed_unids.py) to catch missed syncs.
-      </p>
-      <p>
-        When old and new Active Views conflicted, I chose the cleaner, more current view (e.g. M003 used
-        TESTEXPORT instead of the stale but fully-historical Form1View) — trading "one-shot full history
-        coverage" for correctness in the live sync data; when historical data was genuinely needed (e.g.
-        a 2023 lookup), I queried the old view live via DRAPI instead of polluting the production sync table.
-      </p>
-      <p>
-        Every migrated target table shares a standardized set of sync columns (notes_unid, notes_created,
-        notes_modified, is_deleted, etc.), letting the incremental sync engine be reused across 300+
-        tables — at the cost of needing ALTER TABLE on some legacy tables to add missing columns for
-        compatibility (e.g. a missing approver column).
-      </p>
-    </div>
-
     <h2>Deliverables &amp; Impact</h2>
     <h3>Deliverables</h3>
     <ul>
-      <li>A DRAPI client wrapper (token management, pagination, error retry)</li>
-      <li>An AI-assisted field-semantics analysis pipeline (Chinese/English mapping, type inference, Master/Detail detection)</li>
-      <li>A Column Mapping Excel review workflow (pending review → approved → auto table creation)</li>
-      <li>A full initial import plus incremental sync engine (supporting SQL Server and Oracle as dual targets)</li>
-      <li>A central-control-table-driven migration state machine (Migration_Step 0–1.9)</li>
-      <li>Sync audit logging and failure alerting (notes_sync_log plus email notifications)</li>
+      <li>DRAPI client with token handling, paging and retries</li>
+      <li>AI field-analysis pipeline</li>
+      <li>Excel mapping review workflow (pending → approved → table created automatically)</li>
+      <li>Full import and incremental sync engine</li>
+      <li>Migration control table with step tracking</li>
+      <li>Sync logs and failure email alerts</li>
     </ul>
 
     <h3>Impact</h3>
     <ul class="impact-list">
-      <li>Converted historical BPM data previously locked in Notes into SQL-queryable, report-ready structured data, enabling cross-system analysis</li>
-      <li>Eliminated the manual effort of designing schemas form-by-form — the AI-plus-review model dramatically accelerated field inventory across 300+ forms</li>
-      <li>Established a sustainable, near-real-time incremental sync mechanism rather than a one-time cutover</li>
-      <li>The framework proved extensible — already expanded to support Oracle as a target (e.g. the A011 system) and multiple coexisting systems (PartNumber, DWNotes, etc.)</li>
+      <li>Historical BPM data once locked in Notes is now queryable with SQL, ready for reports and cross-system analysis</li>
+      <li>No more designing schemas form by form; AI plus review sped up the field inventory for 300+ forms</li>
+      <li>Ongoing near-real-time sync instead of a one-time cutover</li>
+      <li>The framework has since been extended to more systems and to Oracle as a target</li>
     </ul>
 
     <h2>Lessons Learned</h2>
     <div class="lessons-block">
       <p>
-        <strong>A legacy platform's "Active View" definition can silently drift from the actual data
-        range it covers</strong> — assumptions made before migration must be re-validated against the
-        live view at execution time, not trusted from an earlier schema snapshot. AI can dramatically
-        accelerate large-scale field-semantics analysis, but what actually makes an automated pipeline
-        trustworthy enough to ship is a mandatory human review checkpoint, not model accuracy alone.
-        Relying on a platform's native mechanism (like Notes' unread/read state) as a sync checkpoint is
-        convenient, but reliability varies by table — a sync system's design should focus on detecting
-        and recovering missed syncs, not just handling the happy path.
+        <strong>AI speeds up the analysis; human review makes it shippable.</strong>
+        AI greatly sped up field analysis across 300+ forms, but the mandatory human review is what makes
+        the pipeline trustworthy enough to ship. A sync system should also be designed to detect and
+        recover missed records, not just to handle the happy path.
       </p>
     </div>
 
@@ -174,6 +131,7 @@
       <span class="tag">Domino REST API (DRAPI)</span>
       <span class="tag">AI-Assisted Development</span>
       <span class="tag">SQL Server</span>
+      <span class="tag">Airflow</span>
       <span class="tag">ETL</span>
       <span class="tag">Data Migration</span>
       <span class="tag">Process Automation</span>

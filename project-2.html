@@ -45,98 +45,68 @@
 
     <h2>Business Context &amp; Problem</h2>
     <p>
-      Finance and operations staff previously had to manually check multiple bank and government
-      websites (Central Bank of the ROC, Bank of Taiwan, the customs portal, CNYES) to look up daily
-      and 10-day (旬) FX rates, then manually key them into the GL system — roughly 30 minutes per run.
-      This manual process also required staff to log in on weekends and holidays whenever a rate needed
-      updating, creating a recurring overtime burden. The goal was to eliminate this manual, repetitive
-      workload by automating the entire lookup-to-entry pipeline.
+      Finance staff looked up daily and 10-day (旬) FX rates by hand on three sites (Central Bank of the
+      ROC, Bank of Taiwan and the customs portal) and keyed them into the GL system, about 30 minutes each
+      time. Before every holiday, they also had to enter the rates for the whole break in advance.
+      The goal was to automate the whole lookup-to-entry process.
     </p>
 
     <h2>My Role &amp; Key Challenges</h2>
     <p>
-      <strong>My role:</strong> Automation Engineer / Developer — solely responsible for end-to-end
-      design, development, and deployment of the pipeline, using AI-assisted development (Claude Code)
-      alongside Python.
+      <strong>My role:</strong> Automation Engineer / Developer. I designed, built and deployed the
+      pipeline on my own, in Python with AI-assisted development (Claude Code).
     </p>
 
     <div class="role-meta">
       <div class="role-meta-block">
         <h4>Stakeholders</h4>
         <ul>
-          <li>Finance / GL team (data consumers)</li>
-          <li>Management (project sponsor / oversight)</li>
+          <li>Finance / GL team: data users</li>
+          <li>Management: sponsor and oversight</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>Constraints</h4>
         <ul>
-          <li>No shared codebase/module — each script self-contained by design</li>
-          <li>Heterogeneous data sources, each with different scraping methods and reliability</li>
-          <li>No automated test suite; differing DB client libraries across scripts (pymssql/pyodbc, Oracle thick/thin mode)</li>
+          <li>Three sources, each with its own data format and reliability</li>
+          <li>Solo maintainer with no automated test suite</li>
+          <li>Rates had to be written to both SQL Server and Oracle</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>Risks</h4>
         <ul>
-          <li>Source websites changing structure or adding bot detection could silently break scrapers</li>
-          <li>Oracle write performance/reliability</li>
-          <li>Missing-data days needing correct fallback logic instead of hard-failing the pipeline</li>
+          <li>Source site redesigns or bot protection could silently break collection</li>
+          <li>Oracle write performance and reliability</li>
+          <li>Days with missing rates must fall back correctly instead of failing the whole run</li>
         </ul>
       </div>
     </div>
 
     <h2>Approach &amp; Solution</h2>
     <ul>
-      <li>Prioritized stable structured endpoints (CSV/JSON APIs) over UI scraping wherever a source offered them (CBC, TCB CSV API, customs portal JSON), reserving Selenium/Playwright for sources that only render via JavaScript (CNYES).</li>
-      <li>Built Playwright-based screenshot capture with a real Chrome user-agent, domcontentloaded wait, and explicit selector wait to bypass Bank of Taiwan's Akamai bot challenge, preserving audit-proof screenshots without blocking the pipeline.</li>
-      <li>Implemented idempotent MERGE-based upserts into the SQL Server GL interface table, writing bidirectional rate pairs (e.g. USD→TWD and TWD→USD) plus USD-based cross-rate derivation.</li>
-      <li>Added a config-driven multi-target Oracle insert layer (oracle_active_env / oracle_insert_targets) so a single run can fan out writes across UAT/Test/Prod Oracle environments without duplicating scripts.</li>
-      <li>Built automated Excel report generation and email notification (separate success/failure recipient lists) so the finance team gets visibility without checking logs.</li>
-      <li>Containerized the pipeline with Docker and scheduled it to run automatically — daily for bank rates, every 10 days for portal/monthly-basis rates — removing the need for manual weekend/holiday intervention.</li>
-      <li>Used AI-assisted development (Claude Code) throughout for rapid iteration when diagnosing bot-detection failures, Oracle write issues, and cross-rate calculation bugs.</li>
+      <li><strong>API first</strong>: Uses the structured CSV/JSON data each source provides (Central Bank, Bank of Taiwan, customs portal) instead of scraping web pages.</li>
+      <li><strong>Audit screenshots</strong>: Playwright captures the source page on every run, configured to load reliably on Bank of Taiwan's bot-protected site.</li>
+      <li><strong>Reports and alerts</strong>: Auto-generated Excel report and email, with separate recipients for success and failure, so Finance doesn't need to check logs.</li>
+      <li><strong>Scheduled with Airflow</strong>: Daily for bank rates and every 10 days for 10-day rates, so holiday rates no longer need to be entered in advance.</li>
+      <li><strong>AI-assisted debugging</strong>: Claude Code sped up diagnosing bot-detection failures, Oracle write issues and cross-rate bugs.</li>
     </ul>
-
-    <h2>Key Decisions &amp; Trade-offs</h2>
-    <div class="decision-block">
-      <h4>Decision</h4>
-      <p>Kept each Import*.py script fully self-contained rather than extracting a shared module.</p>
-      <h4>Why</h4>
-      <p>
-        With no test suite and a solo maintainer, a bug in a shared module could have silently broken
-        all pipelines at once. Trading long-term DRY-ness for lower regression risk was the safer call.
-      </p>
-      <h4>What we gave up</h4>
-      <p>
-        Some code duplication across scripts — accepted in exchange for isolating failures so a bug in
-        one pipeline can't cascade into the others.
-      </p>
-      <p>
-        Two more decisions followed the same logic: choosing CSV/JSON API scraping over Selenium
-        wherever possible (extra up-front effort to find stable API endpoints, in exchange for materially
-        more reliable, faster runs long-term), and using a lookback fallback instead of hard-failing on
-        missing rate days (favoring pipeline continuity over strict same-day data freshness, so a
-        temporary source outage wouldn't block downstream GL posting). Config-driven multi-environment
-        Oracle writes added some config complexity in exchange for eliminating duplicated insert logic
-        across UAT/Prod.
-      </p>
-    </div>
 
     <h2>Deliverables &amp; Impact</h2>
     <h3>Deliverables</h3>
     <ul>
-      <li>Automated FX rate ingestion pipeline (3 scripts) covering 11 currencies from 4 data sources</li>
-      <li>SQL Server + Oracle dual-write GL interface integration with multi-environment support</li>
-      <li>Auto-generated Excel reports with inline screenshot audit trail</li>
-      <li>Success/failure email notification system</li>
-      <li>Dockerized, scheduled deployment (daily + 10-day cycles)</li>
+      <li>FX ingestion pipeline: 3 scripts, 11 currencies, 3 sources</li>
+      <li>GL interface writes to SQL Server and Oracle</li>
+      <li>Excel reports with a screenshot audit trail</li>
+      <li>Success/failure email alerts</li>
+      <li>Airflow scheduling on daily and 10-day cycles</li>
     </ul>
 
     <h3>Impact</h3>
     <ul class="impact-list">
-      <li>Reduced manual FX rate lookup-and-entry time from ~30 minutes to ~5 minutes per run (~83% reduction)</li>
-      <li>Fully automated daily and 10-day (旬) rate cycles, eliminating weekend/holiday manual maintenance work entirely</li>
-      <li>Highly stable in production: only 2 incidents in 6 months since go-live (an Oracle write performance anomaly, and a Bank of Taiwan website redesign) — both diagnosed and resolved quickly via AI-assisted debugging</li>
+      <li>FX work per run cut from about 30 minutes to about 5 (around 83%)</li>
+      <li>No more entering holiday rates in advance</li>
+      <li>Stable in production: 2 incidents in the first 6 months (an Oracle write slowdown and a Bank of Taiwan site redesign), both fixed quickly with AI-assisted debugging</li>
     </ul>
 
     <figure class="detail-figure">
@@ -147,21 +117,17 @@
     <h2>Lessons Learned</h2>
     <div class="lessons-block">
       <p>
-        <strong>Automating around third-party websites is an ongoing maintenance commitment, not a
-        one-time build.</strong> Even a stable pipeline hit a source website redesign within 6 months,
-        and AI-assisted iteration made recovering from it fast rather than disruptive. Keeping scripts
-        self-contained — accepting some duplication over premature shared abstractions — paid off in
-        practice: with no test suite and a solo maintainer, only 2 incidents occurred in 6 months, and
-        neither cascaded across pipelines. Ultimately, the highest-value outcome wasn't the automation
-        logic itself, but removing a recurring human dependency — weekend/holiday manual rate
-        maintenance — which had been the real operational pain point.
+        <strong>Automating around third-party websites is ongoing maintenance, not a one-time build.</strong>
+        Even a stable pipeline met a source-site redesign within six months, and AI-assisted debugging made
+        the fix quick. The biggest value wasn't the automation logic but removing a recurring dependency on
+        people: entering holiday rates ahead of every break.
       </p>
     </div>
 
     <h2>Tags</h2>
     <div class="tags">
       <span class="tag">Python</span>
-      <span class="tag">Web Scraping</span>
+      <span class="tag">Airflow</span>
       <span class="tag">ETL</span>
       <span class="tag">SQL Server</span>
       <span class="tag">Process Automation</span>

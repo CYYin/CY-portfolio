@@ -505,6 +505,16 @@ section {
   margin-top: 10px;
 }
 
+.timeline-item li a {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.timeline-item li a:hover {
+  text-decoration: underline;
+}
+
 .timeline-item li {
   position: relative;
   padding-left: 16px;
@@ -831,49 +841,6 @@ section {
   font-weight: 600;
   color: var(--accent);
   font-size: 0.95rem;
-}
-
-.qr-grid {
-  max-width: 640px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-.qr-card {
-  background-color: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius);
-  padding: 22px;
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-}
-
-.qr-canvas {
-  width: 140px;
-  height: 140px;
-  margin: 0 auto 12px;
-}
-
-.qr-canvas canvas,
-.qr-canvas img {
-  display: block;
-  border-radius: 8px;
-  width: 140px !important;
-  height: 140px !important;
-}
-
-.qr-card-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-heading);
-  margin-bottom: 2px;
-}
-
-.qr-card-url {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  word-break: break-word;
 }
 
 /* ---------------------------------

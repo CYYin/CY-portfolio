@@ -45,125 +45,90 @@
 
     <h2>Business Context &amp; Problem</h2>
     <p>
-      The company had long relied on an aging Lotus Notes system to handle form submissions and
-      approval workflows across HR, administration, and IT — more than sixteen commonly used forms
-      in total. As the Notes platform grew harder to maintain and extend, and could no longer meet
-      modern integration needs (such as connecting to ERP and EHR systems), the company launched a
-      replacement initiative to retire the legacy system in favor of a self-built platform,
-      <strong>UniCore BPM 2.0</strong>.
+      The company ran 16+ commonly used forms and approval workflows across departments on an aging
+      Lotus Notes system. Notes had become hard to maintain and extend, and couldn't integrate with
+      modern enterprise systems such as ERP and HR. The company decided to replace it with a
+      self-built platform, <strong>BPM 2.0</strong>.
     </p>
-    <p>
-      The core problem broke down into three layers:
-    </p>
+    <p>The problem had three layers:</p>
     <ul>
-      <li><strong>System layer</strong>: The Notes architecture was aging and hard to maintain, making it costly to add or modify forms and workflows.</li>
-      <li><strong>Process layer</strong>: Approval logic and routing rules had accumulated for years inside Notes code and flow designs, with no unified standard, making them difficult to audit or extend.</li>
-      <li><strong>Integration layer</strong>: The legacy system couldn't effectively connect with other enterprise systems (ERP, EHR, etc.), creating an information silo.</li>
+      <li><strong>System layer</strong>: Aging Notes architecture made adding or changing forms and workflows costly.</li>
+      <li><strong>Process layer</strong>: Approval logic and routing rules had built up for years inside Notes code with no common standard, making them hard to audit or extend.</li>
+      <li><strong>Integration layer</strong>: The legacy system couldn't connect effectively with ERP, HR and other enterprise systems, leaving data siloed.</li>
     </ul>
     <p>
-      The goal of this project was to build an enterprise-grade workflow platform on FastAPI and Vue 3,
-      with a generic form engine and a multi-step approval workflow engine, and to migrate 16+ forms
-      and workflows from the legacy system to the new platform safely and in a controlled way.
+      Goal: build an enterprise workflow platform on FastAPI and Vue 3, with a generic form engine and
+      a multi-step approval engine, and migrate 16+ forms and workflows to it safely and under control.
     </p>
 
     <h2>My Role &amp; Key Challenges</h2>
     <p>
-      <strong>My role:</strong> Project Manager / AI Transformation Lead. I owned requirements
-      clarification, migration scheduling, and cross-department communication for the overall project,
-      and led the adoption of AI-assisted development into the existing engineering workflow as the core
-      lever for accelerating both legacy reverse-engineering and new-platform development.
+      <strong>My role:</strong> Project Manager / AI Transformation Lead. I owned requirements, migration
+      scheduling and cross-department communication, and brought AI-assisted development into the
+      engineering workflow as the main lever for speeding up both legacy reverse-engineering and
+      new-platform development.
     </p>
 
     <div class="role-meta">
       <div class="role-meta-block">
         <h4>Stakeholders</h4>
         <ul>
-          <li>IT department: operations and integration point of contact, ensuring the new platform met existing infrastructure standards</li>
+          <li>Business units (Finance, HR, R&amp;D): form owners and end users, providing requirements and accepting the migrated workflows</li>
+          <li>IT department: operations and integration contact, ensuring the platform meets infrastructure standards</li>
           <li>Senior leadership: budget approval and direction, focused on migration risk and go-live timeline</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>Constraints</h4>
         <ul>
-          <li>Legacy baggage: had to correctly carry over existing Notes form data and process design without disrupting the business</li>
-          <li>Limited resources: 16+ forms had to be migrated incrementally, making AI assistance essential to throughput</li>
+          <li>Legacy carry-over: existing Notes data and workflow design had to be carried over correctly without disrupting the business</li>
+          <li>Limited resources: 16+ forms migrated incrementally, making AI assistance essential to throughput</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>Risks</h4>
         <ul>
-          <li>Correctness of AI-assisted output: unverified conversions could mistranslate implicit logic buried in Notes</li>
-          <li>User adoption: the new platform needed to be intuitive enough, backed by communication and training, to lower resistance</li>
+          <li>AI output accuracy: unverified conversions could mistranslate implicit Notes logic</li>
+          <li>User adoption: the platform had to be intuitive, backed by communication and training</li>
         </ul>
       </div>
     </div>
 
     <h2>Approach &amp; Solution</h2>
-    <p>
-      The strategy combined three elements: a modernized architecture, generic engines, and AI-assisted migration.
-    </p>
+    <p>Three parts: a modern architecture, generic engines, and AI-assisted migration.</p>
     <ul>
-      <li><strong>FastAPI + Vue 3 modern architecture</strong>: A high-performance FastAPI backend and a Vue 3 frontend for the admin console and user portal, replacing Notes' closed client architecture with far better maintainability and extensibility.</li>
-      <li><strong>Schema-driven form engine</strong>: Form fields, validation rules, and display logic are defined via schema instead of hard-coded per form, so creating new forms or adjusting existing ones becomes a configuration task rather than a development one — substantially cutting development cost.</li>
-      <li><strong>BPM 2.0 multi-step approval engine</strong>: Supports conditional routing, parallel approvals, authority rules, and organizational hierarchy — replacing the fragmented, hard-to-audit process logic scattered across Notes with one controllable, traceable workflow core shared by every form.</li>
-      <li><strong>AI-assisted reverse engineering (Notes conversion toolchain)</strong>: For legacy assets (exported DXL form designs, exported flow definitions, field script logic), I built a set of AI-assisted conversion tools that automatically translate Notes design assets into draft schemas, workflow step configurations, and field logic (visible_when / required_when / auto_fill / compute) for the new platform — reviewed and confirmed by a human before publishing, dramatically accelerating what used to be heavily manual comparison work.</li>
+      <li><strong>FastAPI + Vue 3 architecture</strong>: FastAPI backend with a Vue 3 admin console and user portal, replacing Notes' closed client with a maintainable, extensible stack.</li>
+      <li><strong>Schema-driven form engine</strong>: Fields, validation and display logic are defined in a schema rather than hard-coded, so creating or changing a form is configuration, not development.</li>
+      <li><strong>BPM 2.0 multi-step approval engine</strong>: Conditional routing, parallel approvals, authority rules and org hierarchy in one traceable workflow core shared by every form.</li>
+      <li><strong>AI-assisted reverse engineering (Notes conversion toolchain)</strong>: AI tools translate exported DXL form designs, flow definitions and field scripts into draft schemas, workflow steps and field logic (visible_when / required_when / auto_fill / compute). A person reviews each draft before it is published.</li>
     </ul>
 
     <figure class="detail-figure">
-      <img src="assets/projects/project-1.png" alt="UniCore BPM 2.0 layered architecture: Presentation (Vue 3 + Vite), API Gateway (FastAPI, Nginx, JWT), Core Engine (Form Engine, Workflow Engine, BPMN Execution, RBAC), and Data & Storage (PostgreSQL, Redis, S3/MinIO)" loading="lazy">
-      <figcaption>UniCore BPM 2.0 system architecture — presentation, API gateway, core engine, and data layers</figcaption>
+      <img src="assets/projects/project-1.png" alt="BPM 2.0 layered architecture: Presentation (Vue 3 + Vite), API Gateway (FastAPI, Nginx, JWT), Core Engine (Form Engine, Workflow Engine, BPMN Execution, RBAC), and Data &amp; Storage (PostgreSQL, Redis, S3/MinIO)" loading="lazy">
+      <figcaption>BPM 2.0 system architecture — presentation, API gateway, core engine, and data layers</figcaption>
     </figure>
-
-    <h2>Key Decisions &amp; Trade-offs</h2>
-    <div class="decision-block">
-      <h4>Decision</h4>
-      <p>Use AI to generate, but keep human verification at every critical step.</p>
-      <p>
-        Facing the tension between "using AI to speed up migration" and "guaranteeing correctness in a
-        production system," I chose not to pursue full automation. Instead, AI was positioned as an
-        accelerator rather than the final decision-maker: it handled the highly repetitive, high-volume
-        analysis and conversion work (form field comparison, workflow step translation), while form
-        publishing and workflow go-live remained gated by human review and sign-off.
-      </p>
-      <h4>Why</h4>
-      <p>
-        When an enterprise approval workflow breaks, it affects real signing authority and compliance —
-        the tolerance for error is extremely low. Compared with the speed advantage of end-to-end
-        automation, keeping a human checkpoint better guarantees reliability in production.
-      </p>
-      <h4>What we gave up</h4>
-      <p>
-        Compared with a fully automated pipeline, this approach sacrificed some of the theoretical speed
-        ceiling — migration still required human effort for review and validation, and couldn't be fully
-        hands-off. In exchange, it delivered controlled risk and trustworthy output, which was the more
-        pragmatic choice given limited resources and no room for repeated rework.
-      </p>
-    </div>
 
     <h2>Deliverables &amp; Impact</h2>
     <h3>Deliverables</h3>
     <ul>
-      <li>Approval workflow platform (BPM 2.0): a complete enterprise workflow system with multi-step approval, conditional routing, parallel sign-off, authority rules, a user portal, and an admin console.</li>
-      <li>Form conversion / reverse-engineering toolchain: automated tooling that translates Notes form designs, flow exports, and field script logic into assets usable on the new platform.</li>
-      <li>Standardized spec templates / migration process: a repeatable standard operating procedure and spec document template for each form migration, so work can be replicated, tracked, and handed off.</li>
+      <li>BPM 2.0 workflow platform: multi-step approval, conditional routing, parallel sign-off, authority rules, user portal and admin console.</li>
+      <li>Notes conversion toolchain: tools that translate Notes form designs, flow exports and field scripts into assets for the new platform.</li>
+      <li>Standard spec templates and migration process: a repeatable procedure and spec template for each form, so migrations can be replicated, tracked and handed off.</li>
     </ul>
 
     <h3>Impact</h3>
     <ul class="impact-list">
-      <li>Reduced manual analysis and migration effort: AI-assisted reverse engineering significantly cut the time previously spent manually comparing legacy Notes forms and process logic</li>
-      <li>Improved development consistency and maintainability: the schema-driven form engine and unified workflow engine gave every form a consistent standard to build and maintain against, lowering the cost of future extension and debugging</li>
-      <li>Established a reusable AI-assisted delivery framework: this "AI-assisted analysis plus human verification" method and toolchain is replicable and can be applied to future system migrations or development projects</li>
+      <li>Less manual analysis: AI-assisted reverse engineering cut the time spent comparing legacy Notes forms and logic by hand</li>
+      <li>More consistent, maintainable development: one form engine and one workflow engine give every form the same standard, lowering future extension and debugging cost</li>
+      <li>A reusable AI-assisted delivery method: "AI analysis plus human verification" and its toolchain can be applied to future migrations and development projects</li>
     </ul>
 
     <h2>Lessons Learned</h2>
     <div class="lessons-block">
       <p>
-        <strong>The real challenge of AI transformation isn't technical — it's about workflow redesign and adoption.</strong>
-        The biggest bottleneck in adopting AI-assisted development usually isn't whether AI can produce
-        correct code or conversions; it's whether the team redesigns its workflow to use AI well — where
-        to introduce it, which checkpoints must stay human-gated, and how to build the team's trust in
-        this new way of working. Technical capability is just the starting point; what actually determines
-        a project's success is the process and organizational adaptability built around that technology.
+        <strong>The hard part of AI transformation isn't the technology; it's redesigning the workflow and getting people to adopt it.</strong>
+        The bottleneck is rarely whether AI can produce correct output. It's whether the team decides
+        where AI fits, which checkpoints stay human, and how to build trust in the new way of working.
       </p>
     </div>
 

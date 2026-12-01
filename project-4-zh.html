@@ -45,54 +45,48 @@
 
     <h2>背景與問題</h2>
     <p>
-      Sercomm 內部有 300+ 張 BPM 表單分散在多個 HCL Notes 12 的 NSF 檔案中，歷史資料被鎖在 Notes 平台裡，
-      無法用 SQL 做報表、分析或跨系統整合，且部分 Notes 應用逐步走向汰換，缺乏系統化的資料保存與遷移機制。
-      同時，這些表單長年由不同部門各自建置，欄位命名、語意、資料型別皆無統一文件，若採人工方式逐表盤點與建表，
-      在 300+ 張規模下成本過高、時程不可控。因此需要一套可規模化、可重複執行、並能與現行 Notes 系統並存運作
-      （歷史匯入 + 持續增量同步）的自動化資料移轉方案。
+      公司有 300 多張 BPM 表單分散在多個 HCL Notes 資料庫中。歷史資料被鎖在 Notes 裡，
+      無法用 SQL 做報表、分析或跨系統整合，因此需要一套可重複執行、能與現行 Notes 並存的自動化方案：
+      全量匯入歷史資料，並持續增量同步。
     </p>
 
     <h2>角色與挑戰</h2>
     <p>
-      <strong>擔任角色：</strong>ETL / 資料移轉系統開發者，負責 DRAPI 整合、AI 輔助欄位語意分析流程設計、
-      SQL Server／Oracle 目標端建置，以及後續增量同步機制的維運與除錯。
+      <strong>擔任角色：</strong>資料遷移平台的規劃與開發者。負責 Domino REST API（DRAPI）串接、
+      以 Claude 設計 AI 輔助欄位分析流程、建置 SQL Server 目標端，並維運增量同步機制。
     </p>
 
     <div class="role-meta">
       <div class="role-meta-block">
         <h4>利害關係人</h4>
         <ul>
-          <li>各部門業務窗口（表單欄位審核）</li>
-          <li>IT（DB 與網路環境）</li>
+          <li>各部門業務窗口：審核欄位對應</li>
+          <li>IT：資料庫與網路環境</li>
           <li>HCL Notes 系統管理員</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>限制條件</h4>
         <ul>
-          <li>Legacy Notes 表單缺乏文件、欄位命名不一致</li>
-          <li>部分表單有條件式欄位（同一標籤依上層選項分岔出不同實際欄位）</li>
-          <li>僅能透過 DRAPI 讀取，無法直接存取底層 NSF；業務審核為必要關卡，流程無法全自動化</li>
+          <li>舊表單缺乏文件，欄位命名不一致</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>風險</h4>
         <ul>
-          <li>Data migration：Active View 定義與實際資料範圍可能不一致，未逐一驗證容易誤判資料完整性</li>
-          <li>AI accuracy：對上萬欄位做中英文對應與型別推斷，仍需人工審核把關</li>
-          <li>Sync reliability：Notes 原生 unread／markRead 機制在部分 scope 上不穩定，可能漏抓或重複標記</li>
+          <li>同步可靠度：Notes 的已讀／未讀機制在部分情況下不穩定，可能漏抓或重複標記</li>
         </ul>
       </div>
     </div>
 
     <h2>方法與解決方案</h2>
-    <p>採「Schema 建置 → 業務審核 → 資料同步」兩階段架構：</p>
+    <p>分兩階段：先建立資料表結構並經業務審核，再同步資料。</p>
     <ul>
-      <li>透過 Domino REST API (DRAPI) 呼叫 form2view 端點取得各表單 Active View 欄位清單。</li>
-      <li>以 AI 輔助對欄位做語意分析（每批 50 欄），自動推斷中英文對應、資料型別、Master/Detail 結構，產出 Column Mapping Excel 供業務人員審核。</li>
-      <li>審核通過後自動產生 CREATE TABLE 並建表，搭配 DXL（Notes Designer 匯出的表單設計檔）解析 keyword 欄位的代碼→顯示文字對應表，處理多值欄位（清單型→Junction Table／標籤型→逗號分隔字串）。</li>
-      <li>全量初始匯入後，排程依 sync_group（hourly/daily/weekly/monthly）觸發增量同步：以 DRAPI unreadOnly=true 取得未讀文件清單、markRead=true 標記已讀作為天然斷點續傳機制，SQL Server / Oracle 端以 notes_unid 做 UPSERT，並支援軟刪除。</li>
-      <li>以中央控制表 Notes_System_List 的 Migration_Step（0 → 1.1~1.9）狀態機貫穿整個流程，讓 300+ 張表單的進度可追蹤、可重跑。</li>
+      <li><strong>欄位盤點</strong>：透過 DRAPI 取得各表單欄位清單，並解析表單設計檔（DXL）取得代碼與顯示文字的對應。</li>
+      <li><strong>AI 欄位分析</strong>：以 Claude 每批分析 50 個欄位，推斷中英文名稱、資料型別與主從結構，產出 Excel 對應表供業務審核。</li>
+      <li><strong>自動建表</strong>：對應表審核通過後自動建立資料表，多值欄位轉為子表或逗號分隔文字。</li>
+      <li><strong>增量同步</strong>：全量匯入歷史資料後，由 Airflow 依每小時到每月的排程執行增量同步，只處理新增或變更的文件，並支援刪除。</li>
+      <li><strong>進度追蹤</strong>：以控制表記錄每張表單的遷移步驟，300 多張表單的進度一目了然，任何步驟都能重跑。</li>
     </ul>
 
     <figure class="detail-figure">
@@ -100,57 +94,31 @@
       <figcaption>十步驟遷移流程 — 步驟 05（人為驗證對應表內容）是唯一的人工關卡</figcaption>
     </figure>
 
-    <h2>關鍵決策與取捨</h2>
-    <div class="decision-block">
-      <h4>決策</h4>
-      <p>以「AI 語意分析 + 人工審核」取代純人工建欄位對照表。</p>
-      <p>
-        換取大幅縮短 300+ 張表單的盤點時程，代價是必須額外設計 Excel 審核關卡（Migration_Step 1.5）
-        確保業務把關，流程無法全自動跑完。
-      </p>
-      <h4>其他關鍵取捨</h4>
-      <p>
-        同步機制沿用 Notes 原生 unread/markRead，而非另建變更日誌（CDC）：省去額外開發成本並天然支援斷點續傳，
-        但部分 scope（如 B011）markRead 行為不可靠，需另外寫回補腳本（如 recover_b011_failed_unids.py）處理漏同步。
-      </p>
-      <p>
-        遇到新舊 Active View 衝突時，選擇資料品質較新、較乾淨的 View（如 M003 選用 TESTEXPORT 而非全歷史但
-        stale 的 Form1View）：犧牲了「一次到位涵蓋全歷史」，換取同步資料的正確性；當真的需要歷史資料
-        （如 2023 年查詢）時，改用即時 DRAPI 查詢舊 View 補足，而非污染正式同步表。
-      </p>
-      <p>
-        所有遷移目標表統一標準同步欄位（notes_unid／notes_created／notes_modified／is_deleted…）：換取增量同步
-        引擎可跨 300+ 張表重用，代價是部分舊版表需額外 ALTER TABLE 補欄位才能相容（如缺 approver）。
-      </p>
-    </div>
-
     <h2>交付物與價值</h2>
     <h3>交付物</h3>
     <ul>
-      <li>DRAPI 封裝客戶端（Token 管理、分頁、錯誤重試）</li>
-      <li>AI 輔助欄位語意分析 pipeline（中英文對應、型別推斷、Master/Detail 判斷）</li>
-      <li>Column Mapping Excel 審核工作流（待審核 → 已審核 → 自動建表）</li>
-      <li>全量初始匯入 + 增量同步引擎（支援 SQL Server、Oracle 雙目標）</li>
-      <li>中央控制表驅動的移轉狀態機（Migration_Step 0~1.9）</li>
-      <li>同步稽核紀錄與異常告警（notes_sync_log + email 通知）</li>
+      <li>DRAPI 串接模組：Token 管理、分頁與錯誤重試</li>
+      <li>AI 欄位分析流程</li>
+      <li>Excel 對應表審核流程（待審 → 核准 → 自動建表）</li>
+      <li>全量匯入與增量同步引擎</li>
+      <li>遷移進度控制表</li>
+      <li>同步紀錄與異常 Email 通知</li>
     </ul>
 
     <h3>價值</h3>
     <ul class="impact-list">
-      <li>將原本鎖在 Notes 平台的歷史 BPM 資料轉為可用 SQL 查詢／報表的結構化資料，支援跨系統分析</li>
-      <li>省去逐表人工設計 schema 的工時，AI + 人工審核模式讓 300+ 張表單的欄位盤點大幅加速</li>
-      <li>建立可持續運作的近即時增量同步機制，而非一次性搬遷</li>
-      <li>框架具擴充性，已延伸支援 Oracle 目標端（如 A011 系統）及多套系統（PartNumber、DWNotes 等）並存同步</li>
+      <li>原本鎖在 Notes 的歷史 BPM 資料，現在可用 SQL 查詢，支援報表與跨系統分析</li>
+      <li>不必逐張人工設計資料表；AI 加上人工審核，大幅加快 300 多張表單的欄位盤點</li>
+      <li>持續的近即時同步，而非一次性搬遷</li>
+      <li>框架已延伸至更多系統，並支援 Oracle 作為目標端</li>
     </ul>
 
     <h2>體悟</h2>
     <div class="lessons-block">
       <p>
-        <strong>Legacy 平台的「Active View」定義可能與實際資料範圍悄悄脫鉤</strong>——遷移前的假設，
-        必須在執行當下重新對照現行 View，而非只信任先前的 schema 快照。AI 能大幅加速大規模欄位語意分析，
-        但真正讓自動化流程能被信任、能上線的關鍵，是強制的人工審核關卡，而不是模型準確率本身。
-        把平台原生機制（如 Notes 的 unread/已讀狀態）當作同步斷點雖然省事，但可靠性因表而異，
-        同步系統的設計重點應放在「偵測與回補漏同步」，而非只處理正常路徑。
+        <strong>AI 加速分析，人工審核讓它能上線。</strong>
+        AI 大幅加快 300 多張表單的欄位分析，但讓流程能放心上線的，是強制的人工審核。
+        同步機制的設計重點，也應放在偵測與回補漏掉的資料，而不只是處理正常情況。
       </p>
     </div>
 
@@ -160,6 +128,7 @@
       <span class="tag">Domino REST API (DRAPI)</span>
       <span class="tag">AI 輔助開發</span>
       <span class="tag">SQL Server</span>
+      <span class="tag">Airflow</span>
       <span class="tag">ETL</span>
       <span class="tag">資料遷移</span>
       <span class="tag">流程自動化</span>

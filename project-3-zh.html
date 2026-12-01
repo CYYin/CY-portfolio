@@ -44,26 +44,24 @@
   <div class="container detail-content">
 
     <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 32px;">
-      角色：Project Manager　｜　系統：SRM（MSSQL）↔ ERP（Oracle）　｜　協作：跨部門、跨國團隊
+      角色：專案經理　｜　系統：公司內部 SRM（MSSQL）↔ ERP（Oracle）　｜　團隊：菲律賓 4 人開發團隊、跨部門協作
     </p>
 
     <h2>背景與問題</h2>
     <p>
-      訂單資料長期仰賴人工在 SRM 與 ERP 兩端系統之間重複鍵入。業務部門實際反映，
-      逐筆手動鍵單耗時且容易出錯，是流程中最大的效率瓶頸——這也是本專案啟動的直接原因。
+      訂單資料長期仰賴人工在 ERP 鍵入。業務部門反映這是流程中最大的瓶頸：
+      耗時、容易出錯，也是本專案啟動的原因。
     </p>
     <p>問題造成的實際影響：</p>
     <ul>
-      <li><strong>交期延誤</strong>——人工作業速度跟不上訂單量</li>
-      <li><strong>人力成本高</strong>——需投入大量人時逐筆處理</li>
-      <li><strong>容易出錯漏單</strong>——人工鍵入的固有風險</li>
-      <li><strong>業務部門加班</strong>——尖峰期間難以消化工作量</li>
+      <li><strong>人力成本高</strong>：大量工時逐筆鍵單</li>
+      <li><strong>錯誤與漏單</strong>：人工鍵入的固有風險</li>
     </ul>
 
     <h2>角色與挑戰</h2>
     <p>
-      <strong>擔任角色：</strong>Project Manager，統籌需求釐清、跨團隊協作與系統上線，
-      是連接業務需求與技術實作的關鍵角色。
+      <strong>擔任角色：</strong>專案經理。負責需求釐清、跨團隊協調與上線，
+      並帶領菲律賓 4 人開發團隊，串連業務需求與技術實作。
     </p>
 
     <div class="role-meta">
@@ -71,64 +69,41 @@
         <h4>利害關係人</h4>
         <ul>
           <li>業務部門</li>
-          <li>IT／資訊部門</li>
-          <li>客戶端 SRM 系統窗口</li>
-          <li>菲律賓開發同仁</li>
+          <li>IT 部門</li>
+          <li>客戶端 SRM 窗口</li>
+          <li>菲律賓開發團隊（4 人）</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>限制條件</h4>
         <ul>
-          <li>時程壓力</li>
-        </ul>
-      </div>
-      <div class="role-meta-block">
-        <h4>風險</h4>
-        <ul>
-          <li>最大的挑戰並非技術本身，而是時程壓力與跨公司、跨團隊的溝通——需同時對齊業務部門的期待、IT 端的系統規範、客戶端 SRM 窗口的資料規則，以及與菲律賓開發團隊之間的協作節奏</li>
+          <li>時程緊迫</li>
+          <li>須對齊跨公司、跨國的四方</li>
         </ul>
       </div>
     </div>
 
-    <h2>方法與解法</h2>
-    <p>
-      解法是建置一套自動化訂單同步系統，以系統整合取代人工鍵單，讓訂單資料能在
-      SRM 與 ERP 之間可靠地自動流轉。
-    </p>
-    <p>
-      <strong>架構：</strong>SRM（MSSQL）→ 同步引擎（FastAPI 中介層）→ ERP（Oracle），
-      中介層同時運作「排程比對」與「即時事件同步」兩種機制，並提供前台介面供人工查核例外狀況。
-    </p>
-    <p>
-      <strong>技術組成：</strong>FastAPI / Python、Oracle + MSSQL 雙資料庫整合、Vite 前端、排程 Scheduler
-    </p>
-    <p>
-      本專案未使用 AI 輔助開發，整體架構與程式由團隊人工設計與實作。
-    </p>
-
-    <h2>關鍵決策與取捨</h2>
-    <div class="decision-block">
-      <h4>決策</h4>
-      <p>同時實作「排程比對」與「即時事件同步」兩種機制，而非僅擇一，以兼顧資料時效性與完整性。</p>
-      <h4>代價</h4>
-      <p>
-        雙機制並行使開發時程明顯拉長——在時程壓力已是最大限制的情況下，仍選擇不犧牲系統的可靠度。
-      </p>
-    </div>
-
-    <h2>成果與效益</h2>
-    <h3>交付項目</h3>
+    <h2>方法與解決方案</h2>
+    <p>建置自動化同步系統，讓訂單資料不經人工即可從 SRM 流入 ERP。</p>
     <ul>
-      <li>SRM–ERP 自動化訂單同步系統——取代人工逐筆鍵單的核心系統</li>
-      <li>前台管理介面——供業務／IT 人員查看同步狀態、處理例外資料</li>
-      <li>跨部門、跨國協作流程——與菲律賓開發團隊、客戶端 SRM 窗口建立的協作機制</li>
+      <li><strong>架構</strong>：公司內部 SRM（MSSQL）→ FastAPI 中介層 → ERP（Oracle），同時運作排程比對與即時事件同步。</li>
+      <li><strong>管理後台</strong>：以 Vite 建置的前端，供人員查看同步狀態、處理例外。</li>
+      <li><strong>技術</strong>：Python／FastAPI、MSSQL 與 Oracle、排程器。</li>
     </ul>
 
-    <h3>實際效益</h3>
+    <h2>交付物與價值</h2>
+    <h3>交付物</h3>
+    <ul>
+      <li>SRM–ERP 訂單同步系統，取代逐筆人工鍵單</li>
+      <li>管理後台，供業務與 IT 監控同步並處理例外</li>
+      <li>與菲律賓團隊、客戶 SRM 窗口的協作機制</li>
+    </ul>
+
+    <h3>價值</h3>
     <ul class="impact-list">
-      <li>大幅減少鍵單時間——自動化同步取代人工逐筆鍵入，釋放業務部門大量重複性工時</li>
-      <li>業務部門不再加班——尖峰訂單量不再倚賴人力堆積工時消化</li>
-      <li>人為錯誤與漏單減少——移除人工鍵入環節，同時降低錯誤與漏單風險</li>
+      <li>至今已自動同步超過 13,000 筆訂單</li>
+      <li>大幅減少鍵單時間，釋放業務部門的重複性工時</li>
+      <li>移除人工鍵入，錯誤與漏單減少</li>
     </ul>
 
     <figure class="detail-figure">
@@ -136,19 +111,18 @@
       <figcaption>管理後台儀表板 — 訂單與評估狀態一覽</figcaption>
     </figure>
 
-    <h2>心得反思</h2>
+    <h2>體悟</h2>
     <div class="lessons-block">
       <p>
-        <strong>跨國、跨部門的溝通，比技術實作本身更難。</strong>與菲律賓開發團隊、客戶端 SRM
-        窗口協作過程中，真正的挑戰在於對齊認知與期待，而不是寫程式——溝通成本往往才是專案時程的關鍵變數。
-        時程壓力下的優先順序取捨，是專案成敗的關鍵能力：在資源與時間有限的情況下，判斷哪些機制必須優先到位、
-        哪些可以後續迭代完善，比單純追求技術完美更能決定專案能否準時、穩定交付。
+        <strong>跨公司的對接測試，比寫程式更花心力。</strong>
+        專案中最耗費心力的，是與客戶 SRM 窗口的對接測試。
+        時程壓力下，判斷哪些功能必須先上線、哪些可以之後再補，比追求技術完美更重要。
       </p>
     </div>
 
     <h2>標籤</h2>
     <div class="tags">
-      <span class="tag">Project Management</span>
+      <span class="tag">專案管理</span>
       <span class="tag">FastAPI</span>
       <span class="tag">Python</span>
       <span class="tag">SQL Server</span>

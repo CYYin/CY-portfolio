@@ -44,120 +44,86 @@
   <div class="container detail-content">
 
     <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 32px;">
-      Role: Project Manager&nbsp;&nbsp;|&nbsp;&nbsp;Scope: ERP (SAP MM/FI/CO) and BPM integration&nbsp;&nbsp;|&nbsp;&nbsp;Departments: Accounting, Procurement
+      Role: Project Manager&nbsp;&nbsp;|&nbsp;&nbsp;Scope: SAP MM/FI/CO and BPM integration&nbsp;&nbsp;|&nbsp;&nbsp;Departments: Finance, General Affairs, HR
     </p>
 
     <h2>Business Context &amp; Problem</h2>
     <p>
-      The company's existing ERP system was outdated and could no longer keep up with the growing
-      complexity of accounting and procurement workflows, so an ERP modernization project was launched
-      to bring in SAP (MM/FI/CO modules) as a replacement. Because the company also ran a BPM system
-      for internal approvals and operational workflows, this wasn't simply a system swap — it also had
-      to guarantee that data and process logic between BPM and the new SAP system connected correctly,
-      without creating a new information silo or duplicate work.
+      The company's legacy ERP could no longer keep up with increasingly complex business processes, so it
+      was replaced with SAP (MM/FI/CO). Because internal approvals already ran on a BPM system, the rollout
+      also had to connect BPM and SAP correctly, without creating a new data silo or duplicate work.
     </p>
 
     <h2>My Role &amp; Key Challenges</h2>
     <p>
-      <strong>My role:</strong> Project Manager, spanning the full project lifecycle — from requirements
-      interviews and process analysis, to planning the BPM/SAP system integration, to coordinating UAT
-      and integration testing, through to post-go-live system maintenance and improvement.
+      <strong>My role:</strong> Project Manager across the full lifecycle: requirements interviews and process
+      analysis, BPM–SAP interface design (data flow and fields), UAT and integration testing, and
+      post-go-live maintenance.
     </p>
 
     <div class="role-meta">
       <div class="role-meta-block">
         <h4>Stakeholders</h4>
         <ul>
-          <li>Accounting department (finance process owner)</li>
-          <li>Procurement department (purchasing process owner)</li>
+          <li>Finance, General Affairs and HR: process owners and users</li>
           <li>IT / systems integration team</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>Constraints</h4>
         <ul>
-          <li>Timeline pressure to complete requirements gathering, integration, and testing within a limited window</li>
-          <li>Needed to coordinate requirements and priorities across multiple departments at once</li>
+          <li>Tight timeline for requirements, integration and testing</li>
+          <li>Several departments' requirements and priorities to coordinate at once</li>
         </ul>
       </div>
       <div class="role-meta-block">
         <h4>Risks</h4>
         <ul>
-          <li>Accounting and procurement staff were unfamiliar with SAP, making user adoption a decisive factor in the rollout's success</li>
-          <li>Large differences in fields and process logic between BPM and SAP made data mapping and integration design difficult</li>
+          <li>Users new to SAP, making adoption decisive</li>
+          <li>Large differences in fields and process logic between BPM and SAP, making mapping hard</li>
         </ul>
       </div>
     </div>
 
     <h2>Approach &amp; Solution</h2>
-    <p>
-      The project followed a full path from requirements to production: first, requirements interviews
-      with accounting and procurement to identify the gap between existing processes and the SAP
-      MM/FI/CO modules; then planning the integration approach between BPM and SAP and designing the
-      data integration flow between the two systems; then validating correctness through integration
-      testing and UAT; and finally ongoing system maintenance and process improvement after go-live.
-    </p>
-    <p>
-      Given that accounting and procurement staff weren't naturally familiar with SAP, the requirements
-      interviews weren't just about gathering specs — they also served as a communication and education
-      channel, helping users gradually understand the logic behind the new process and lowering
-      resistance and learning cost once the system actually went live.
-    </p>
+    <ul>
+      <li><strong>Requirements interviews</strong>: Interviews with Finance, General Affairs and HR to map the gaps between current processes and SAP MM/FI/CO.</li>
+      <li><strong>Interface design</strong>: Designed the data flow and fields between BPM and SAP. For example, a new-supplier request approved in BPM creates the supplier in SAP via RFC (see diagram).</li>
+      <li><strong>Testing</strong>: Completed 30+ test scenarios and 18 test reports within one month, supporting an on-time go-live.</li>
+      <li><strong>BPM enhancements</strong>: Delivered 40+ BPM enhancement requests, including those raised during development, tracked in Jira.</li>
+      <li><strong>User communication</strong>: Used the interviews to explain the new process, so users understood the reasons behind it before go-live.</li>
+      <li><strong>After go-live</strong>: Ongoing maintenance and process improvements.</li>
+    </ul>
 
     <figure class="detail-figure">
-      <img src="assets/projects/project-5.png" alt="Swim-lane process flowchart for New Supplier Setup, spanning BPM, Accounting, Treasury, and SAP lanes — from form submission and attachment upload, through accounting and treasury sign-off, to the SAP RFC call that creates the new supplier record" loading="lazy">
+      <img src="assets/projects/project-5-en.png" alt="Swim-lane process flowchart for New Supplier Setup, spanning BPM, Accounting, Treasury, and SAP lanes — from form submission and attachment upload, through accounting and treasury sign-off, to the SAP RFC call that creates the new supplier record" loading="lazy">
       <figcaption>New Supplier Setup workflow — a BPM/SAP integration process spanning BPM, Accounting, and Treasury</figcaption>
     </figure>
-
-    <h2>Key Decisions &amp; Trade-offs</h2>
-    <div class="decision-block">
-      <h4>Decision</h4>
-      <p>
-        Prioritized getting accounting and procurement's core workflows (requisitions, payment requests,
-        GL posting, etc.) fully correct for go-live, and planned secondary or edge-case functionality to
-        be refined iteratively after launch.
-      </p>
-      <h4>Why</h4>
-      <p>
-        Accounting and procurement are the most fundamental, least-forgiving parts of daily operations —
-        if the core workflow broke at go-live, it would disrupt the company's entire operating rhythm.
-        Compared with chasing full feature coverage, locking down a stable, trustworthy core process
-        first was the lower-risk approach.
-      </p>
-      <h4>What we gave up</h4>
-      <p>
-        Some non-core features and process refinements had to wait until after go-live, meaning users
-        needed some temporary workarounds in the short term — in exchange for the core finance and
-        procurement processes standing on solid ground from day one.
-      </p>
-    </div>
 
     <h2>Deliverables &amp; Impact</h2>
     <h3>Deliverables</h3>
     <ul>
-      <li>SAP MM/FI/CO module implementation, replacing the legacy ERP system</li>
-      <li>An integration design and data flow between BPM and SAP</li>
-      <li>Requirements specifications and test cases for the accounting and procurement departments</li>
-      <li>A post-go-live system maintenance and process improvement mechanism</li>
+      <li>SAP MM/FI/CO rollout replacing the legacy ERP</li>
+      <li>BPM–SAP interface design and data flow</li>
+      <li>Requirements specs, 30+ test scenarios and 18 test reports</li>
+      <li>40+ BPM enhancements, tracked in Jira</li>
+      <li>Post-go-live maintenance process</li>
     </ul>
 
     <h3>Impact</h3>
     <ul class="impact-list">
-      <li>SAP MM/FI/CO went live successfully, with accounting and procurement's core workflows fully transitioned from the legacy system to the new ERP</li>
-      <li>Established a working data integration flow between BPM and SAP, preventing the two systems from operating as separate silos</li>
-      <li>Lowered user resistance to the new system through structured interviews and communication, speeding up department-level adoption</li>
+      <li>SAP went live on schedule, replacing the legacy ERP</li>
+      <li>BPM and SAP share data through a working interface instead of running as silos</li>
+      <li>Early communication lowered resistance and sped up adoption</li>
     </ul>
 
     <h2>Lessons Learned</h2>
     <div class="lessons-block">
       <p>
-        <strong>The hard part of an ERP rollout is rarely the system itself — it's whether users can
-        actually adopt and use it.</strong> Accounting and procurement's unfamiliarity with SAP meant
-        requirements interviews couldn't be a one-way spec-gathering exercise; they needed real effort
-        spent communicating and explaining why the new process was designed the way it was. With limited
-        time and resources, locking down the correctness of the core workflow first and leaving secondary
-        refinements for post-launch iteration was more pragmatic — and more likely to deliver on time and
-        reliably — than trying to get everything perfect in one shot.
+        <strong>The hard part of an ERP rollout is adoption, not the system.</strong>
+        Users new to SAP needed requirements interviews that explained why the new process worked the way
+        it did, not just collected specs. With limited time, securing the core workflow first and leaving
+        refinements for after go-live was more reliable than aiming for perfect on day one.
       </p>
     </div>
 
