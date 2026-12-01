@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teams Lookup Bot for Order &amp; Shipment Queries | Chang Yu Yin</title>
+<meta name="description" content="Project detail: a Teams bot built with Power Automate and Python for self-service order, shipment and SI status lookups.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<header class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">Chang Yu Yin<span>.</span></a>
+    <nav>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="projects.html" class="active">Projects</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <div class="lang-switch">
+        <a href="project-6.html" class="active">EN</a>
+        <a href="project-6-zh.html">中文</a>
+      </div>
+    </nav>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ DETAIL HEADER ============ -->
+<section class="detail-header">
+  <div class="container">
+    <a href="projects.html" class="back-link">&larr; Back to Projects</a>
+    <h1>Teams Lookup Bot for Customer Order &amp; Shipment Queries</h1>
+  </div>
+</section>
+
+<!-- ============ DETAIL CONTENT ============ -->
+<section>
+  <div class="container detail-content">
+
+    <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 32px;">
+      Role: Project Owner &amp; Developer&nbsp;&nbsp;|&nbsp;&nbsp;Scope: Teams, Power Automate, Python, SQL Server, Oracle EBS&nbsp;&nbsp;|&nbsp;&nbsp;Users: Sales and logistics teams
+    </p>
+
+    <h2>Business Context &amp; Problem</h2>
+    <p>
+      Sales and logistics staff regularly need to answer a customer's questions about purchase requests (PRs):
+      has it shipped, how many units, which sales order is it on, is a shipment instruction (SI) on hold or
+      blocked by credit. The answers were spread across a historical Excel archive, a live ASN table in SQL Server
+      and Oracle EBS, so each question meant asking IT or someone with database access and waiting for a reply.
+    </p>
+
+    <h2>My Role &amp; Key Challenges</h2>
+    <p>
+      <strong>My role:</strong> Owned the project end to end: gathered lookup scenarios from users, designed the
+      query commands and data consolidation, built the Power Automate flow and the Python query service, and
+      handled deployment and security.
+    </p>
+
+    <div class="role-meta">
+      <div class="role-meta-block">
+        <h4>Stakeholders</h4>
+        <ul>
+          <li>Sales and logistics teams: daily users in Teams</li>
+          <li>IT / infrastructure: network, database and server access</li>
+        </ul>
+      </div>
+      <div class="role-meta-block">
+        <h4>Constraints</h4>
+        <ul>
+          <li>No inbound network access: the cloud flow could not call an internal server directly</li>
+          <li>Read-only access to Oracle EBS (11.2)</li>
+        </ul>
+      </div>
+      <div class="role-meta-block">
+        <h4>Risks</h4>
+        <ul>
+          <li>Shipment data split between historical and live sources with different fields</li>
+          <li>IDs typed as free text, with typos and mixed formats</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>Approach &amp; Solution</h2>
+    <ul>
+      <li><strong>Answer where users already work</strong>: Users type a request with PR or SI numbers in a Teams chat, or attach an Excel list, and the bot replies in the same chat.</li>
+      <li><strong>File drop instead of an open port</strong>: Power Automate saves each request to a OneDrive folder; a Python service on an internal machine picks it up, queries the databases and writes back an HTML summary and an Excel file, which the flow posts to Teams (see diagram). No inbound firewall rule or tunnel was needed.</li>
+      <li><strong>Four query commands</strong>: PR delivery records, full PR history (customer forecast, ERP lines, sales orders, shipments), SI holds and SI credit status, chosen from keywords in the message.</li>
+      <li><strong>Data consolidation</strong>: Imported the historical Excel archive into SQL Server and built a view that combines it with the live ASN table, so one query covers both.</li>
+      <li><strong>Readable replies</strong>: Small results appear as a table in Teams; larger ones get a one-line summary per ID plus a downloadable Excel file. Invalid requests get usage hints instead of silence.</li>
+      <li><strong>Self-service web page and API</strong>: A FastAPI web page (password login, Excel batch upload of up to 200 IDs) and an API-key endpoint, deployed with Docker, with audit logging and login rate limiting.</li>
+    </ul>
+
+    <figure class="detail-figure">
+      <img src="assets/projects/project-6-en.png" alt="Power Automate flow for the Teams lookup bot: detect the trigger keyword, save the message or Excel attachment as a request file in OneDrive, wait for the local query service to write the result files, then reply in Teams with the summary and an Excel link, or with a timeout message" loading="lazy">
+      <figcaption>Power Automate flow — a Teams request goes in, files are exchanged with the local query service through OneDrive, and the reply goes back to Teams</figcaption>
+    </figure>
+
+    <h2>Deliverables &amp; Impact</h2>
+    <h3>Deliverables</h3>
+    <ul>
+      <li>Power Automate flow connecting Teams, OneDrive and SharePoint</li>
+      <li>Python query service over SQL Server and Oracle EBS (read-only)</li>
+      <li>Consolidated view of historical and live shipment records</li>
+      <li>Self-service web page with Excel batch upload, plus an API, deployed with Docker</li>
+      <li>User guide for the Teams commands</li>
+    </ul>
+
+    <h3>Impact</h3>
+    <ul class="impact-list">
+      <li>Users check shipment, order and SI status in Teams themselves, without asking IT for a database query</li>
+      <li>One message or Excel file answers up to 200 PRs at once</li>
+      <li>Historical and live shipment data answered from one place</li>
+    </ul>
+
+    <h2>Lessons Learned</h2>
+    <div class="lessons-block">
+      <p>
+        <strong>Put the tool where users already are.</strong>
+        A web page alone would have been one more system to remember; answering inside the Teams chat people
+        already use is what got it used. And when the network rules out a direct connection, a plain shared
+        folder can be a simpler and safer integration than opening a port.
+      </p>
+    </div>
+
+    <h2>Tags</h2>
+    <div class="tags">
+      <span class="tag">Power Automate</span>
+      <span class="tag">Microsoft Teams</span>
+      <span class="tag">Python</span>
+      <span class="tag">FastAPI</span>
+      <span class="tag">SQL Server</span>
+      <span class="tag">Oracle EBS</span>
+      <span class="tag">Process Automation</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container">
+    <p class="footer-text">&copy; 2026 Chang Yu Yin. All rights reserved.</p>
+    <ul class="footer-links">
+      <li><a href="mailto:nomu50@gmail.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/chang-yu-yin-2a808455/" target="_blank" rel="noopener">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

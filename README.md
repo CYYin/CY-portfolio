@@ -9,7 +9,7 @@ Bilingual site: every page has an English version and a `-zh` Traditional Chines
 - `index.html` / `index-zh.html` — Home
 - `about.html` / `about-zh.html` — Bio, skills, timeline
 - `projects.html` / `projects-zh.html` — All 5 projects
-- `project-1.html` … `project-5.html` (+ `-zh` versions) — Project detail pages
+- `project-1.html` … `project-6.html` (+ `-zh` versions) — Project detail pages
 - `contact.html` / `contact-zh.html` — Contact links
 - `styles.css` — Shared stylesheet (light theme, color variables at the top)
 - `script.js` — Mobile nav toggle

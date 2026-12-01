@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teams 客戶訂單與出貨查詢機器人 | 尹昌敔</title>
+<meta name="description" content="專案詳情：以 Power Automate 與 Python 建置的 Teams 查詢機器人，讓使用者自行查詢訂單、出貨與 SI 狀態。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<header class="navbar">
+  <div class="container">
+    <a href="index-zh.html" class="nav-logo">尹昌敔<span>.</span></a>
+    <nav>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index-zh.html">首頁</a></li>
+        <li><a href="about-zh.html">關於我</a></li>
+        <li><a href="projects-zh.html" class="active">專案作品</a></li>
+        <li><a href="contact-zh.html">聯絡方式</a></li>
+      </ul>
+      <div class="lang-switch">
+        <a href="project-6.html">EN</a>
+        <a href="project-6-zh.html" class="active">中文</a>
+      </div>
+    </nav>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ DETAIL HEADER ============ -->
+<section class="detail-header">
+  <div class="container">
+    <a href="projects-zh.html" class="back-link">&larr; 返回專案作品</a>
+    <h1>Teams 客戶訂單與出貨查詢機器人</h1>
+  </div>
+</section>
+
+<!-- ============ DETAIL CONTENT ============ -->
+<section>
+  <div class="container detail-content">
+
+    <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 32px;">
+      角色：專案負責人暨開發者　｜　範疇：Teams、Power Automate、Python、SQL Server、Oracle EBS　｜　使用者：業務與物流團隊
+    </p>
+
+    <h2>背景與問題</h2>
+    <p>
+      業務與物流同仁經常要回覆客戶對 PR（採購需求）的詢問：出貨了沒、出了多少、在哪張訂單上、
+      SI（出貨指示）是否被 Hold 或卡在信用額度。這些資料分散在歷史 Excel 檔、SQL Server 的即時 ASN 資料表
+      與 Oracle EBS，每次查詢都得請 IT 或有資料庫權限的人幫忙，再等回覆。
+    </p>
+
+    <h2>角色與挑戰</h2>
+    <p>
+      <strong>擔任角色：</strong>專案負責人，負責專案全流程：向使用者蒐集查詢情境、設計查詢指令與資料整合方式、
+      建置 Power Automate 流程與 Python 查詢服務，並處理部署與資安。
+    </p>
+
+    <div class="role-meta">
+      <div class="role-meta-block">
+        <h4>利害關係人</h4>
+        <ul>
+          <li>業務與物流團隊：每天在 Teams 上使用</li>
+          <li>IT／基礎架構：網路、資料庫與伺服器權限</li>
+        </ul>
+      </div>
+      <div class="role-meta-block">
+        <h4>限制條件</h4>
+        <ul>
+          <li>無法開放對內連線，雲端流程不能直接呼叫內部伺服器</li>
+          <li>Oracle EBS（11.2）僅有唯讀權限</li>
+        </ul>
+      </div>
+      <div class="role-meta-block">
+        <h4>風險</h4>
+        <ul>
+          <li>出貨資料分散在歷史與即時兩個來源，欄位不一致</li>
+          <li>號碼以自由文字輸入，容易有錯字與格式不一</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>方法與解決方案</h2>
+    <ul>
+      <li><strong>在使用者原本的工作環境回覆</strong>：使用者在 Teams 聊天室輸入「查詢」加上 PR 或 SI 號碼，或直接附上 Excel 清單，機器人就在同一個聊天室回覆。</li>
+      <li><strong>以檔案交換取代開放連接埠</strong>：Power Automate 將查詢存成 OneDrive 資料夾中的檔案，內部電腦上的 Python 服務讀取後查詢資料庫，寫回 HTML 摘要與 Excel 檔，再由流程回覆到 Teams（見下圖）。不需要開防火牆或建立通道。</li>
+      <li><strong>四種查詢指令</strong>：PR 交貨記錄、PR 明細歷程（客戶預測、ERP Line、銷售訂單、出貨）、SI HOLD 與 SI Credit，依訊息中的關鍵字判斷。</li>
+      <li><strong>資料整合</strong>：將歷史 Excel 資料匯入 SQL Server，並建立 View 與即時 ASN 資料表合併，一次查詢涵蓋兩個來源。</li>
+      <li><strong>易讀的回覆</strong>：結果筆數少時直接在 Teams 顯示表格；筆數多時每個號碼一行摘要，再附 Excel 下載連結。輸入有誤時回覆使用說明，而不是沒有反應。</li>
+      <li><strong>自助查詢網頁與 API</strong>：以 FastAPI 建置網頁（密碼登入、Excel 批次上傳最多 200 筆）與 API Key 介面，以 Docker 部署，並加上稽核紀錄與登入次數限制。</li>
+    </ul>
+
+    <figure class="detail-figure">
+      <img src="assets/projects/project-6.png" alt="Teams 查詢機器人的 Power Automate 流程：偵測關鍵字、將訊息或 Excel 附件存成 OneDrive 中的查詢檔、等待本機查詢程式寫入結果檔，再將摘要與 Excel 連結回覆到 Teams，逾時則回覆逾時訊息" loading="lazy">
+      <figcaption>Power Automate 流程 — 從 Teams 接收查詢，透過 OneDrive 與本機查詢程式交換檔案，再回覆到 Teams</figcaption>
+    </figure>
+
+    <h2>交付物與價值</h2>
+    <h3>交付物</h3>
+    <ul>
+      <li>串接 Teams、OneDrive 與 SharePoint 的 Power Automate 流程</li>
+      <li>查詢 SQL Server 與 Oracle EBS（唯讀）的 Python 服務</li>
+      <li>整合歷史與即時出貨記錄的 View</li>
+      <li>支援 Excel 批次上傳的自助查詢網頁與 API，以 Docker 部署</li>
+      <li>Teams 查詢指令操作手冊</li>
+    </ul>
+
+    <h3>價值</h3>
+    <ul class="impact-list">
+      <li>使用者在 Teams 上即可自行查詢出貨、訂單與 SI 狀態，不必再請 IT 查資料庫</li>
+      <li>一則訊息或一個 Excel 檔即可一次查詢最多 200 個 PR</li>
+      <li>歷史與即時出貨資料由同一處回答</li>
+    </ul>
+
+    <h2>體悟</h2>
+    <div class="lessons-block">
+      <p>
+        <strong>工具要放在使用者原本就在的地方。</strong>
+        只做一個網頁，只會多一個要記得的系統；直接在大家每天使用的 Teams 聊天室回覆，才讓它真正被用起來。
+        而當網路環境不允許直接連線時，一個共用資料夾反而是更簡單、也更安全的整合方式。
+      </p>
+    </div>
+
+    <h2>標籤</h2>
+    <div class="tags">
+      <span class="tag">Power Automate</span>
+      <span class="tag">Microsoft Teams</span>
+      <span class="tag">Python</span>
+      <span class="tag">FastAPI</span>
+      <span class="tag">SQL Server</span>
+      <span class="tag">Oracle EBS</span>
+      <span class="tag">流程自動化</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container">
+    <p class="footer-text">&copy; 2026 尹昌敔. All rights reserved.</p>
+    <ul class="footer-links">
+      <li><a href="mailto:nomu50@gmail.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/chang-yu-yin-2a808455/" target="_blank" rel="noopener">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
